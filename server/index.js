@@ -1094,12 +1094,4 @@ app.listen(PORT, '0.0.0.0', () => {
     console.log('\n============================================================');
     console.log('  WARUNG BERKAH POS  ');
     console.log('============================================================');
-    console.log('  • Akses Server  : http://localhost:3000');
-    if (localIps.length > 0) {
-        console.log('  • Akses Client');
-        localIps.forEach(ip => {
-            console.log(`    --> http://${ip}:3000`);
-        });
-    }
-    console.log('============================================================\n');
 });

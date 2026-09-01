@@ -309,7 +309,7 @@ export default function LoginPage({ onLoginSuccess, theme, setTheme }) {
                         </div>
 
                         <div style={{ marginTop: '20px', fontSize: '0.72rem', color: isLight ? '#94a3b8' : 'var(--text-muted, #64748b)' }}>
-                            Versi 2.0
+                            Versi 2.0<br /><br />Idea by Radea S. P<br />Executed by Gemini AI Agent
                         </div>
                     </div>
                 ) : (
