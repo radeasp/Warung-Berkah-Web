@@ -1,1 +1,3 @@
-All users' default PIN is 000000
+- All users' default PIN is 000000
+- Open to personal use, but not for commercial use
+- It's just a AI Slop tbh, and therefore has no legal right to commercialise it
