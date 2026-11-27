@@ -13,6 +13,7 @@ import ReportsPage from './pages/ReportsPage';
 import KasbonPage from './pages/KasbonPage';
 import SettingsPage from './pages/SettingsPage';
 import CustomerPage from './pages/CustomerPage';
+import AdminWaPage from './pages/AdminWaPage';
 import LoginPage from './pages/LoginPage';
 
 import { checkStatusSchedule } from './services/scheduler';
@@ -131,6 +132,7 @@ export default function App() {
         cashflow: 'Kas & Cashflow',
         report: 'Laporan Analisis',
         kasbon: 'Daftar Pelanggan',
+        'admin-wa': 'Export & WhatsApp Bot',
         setting: 'Pengaturan'
     };
 
@@ -214,6 +216,12 @@ export default function App() {
 
                             {activeTab === 'kasbon' && (
                                 <KasbonPage session={session} onShowToast={showToast} />
+                            )}
+
+                            {activeTab === 'admin-wa' && (
+                                session?.role === 'admin'
+                                    ? <AdminWaPage session={session} onShowToast={showToast} />
+                                    : <DashboardPage onNavigatePos={() => setActiveTab('pos')} />
                             )}
 
                             {activeTab === 'setting' && (

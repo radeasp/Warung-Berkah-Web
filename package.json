@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
     "better-sqlite3": "^11.10.0",
@@ -21,9 +22,12 @@
     "express": "^4.22.2",
     "html5-qrcode": "^2.3.8",
     "lucide-react": "^0.300.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4",
     "react": "^18.2.0",
     "react-chartjs-2": "^5.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@types/react": "^18.2.43",

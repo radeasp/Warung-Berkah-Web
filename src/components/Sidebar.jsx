@@ -15,7 +15,8 @@ import {
     Check,
     ShoppingBag,
     Sun,
-    Moon
+    Moon,
+    MessageSquare
 } from 'lucide-react';
 import { db } from '../services/db';
 
@@ -43,6 +44,7 @@ export default function Sidebar({ activeTab, setActiveTab, mobileActive, setMobi
         { id: 'cashflow', label: 'Arus Kas', icon: Wallet },
         { id: 'report', label: 'Laporan', icon: BarChart3 },
         { id: 'kasbon', label: 'Daftar Pelanggan', icon: Users },
+        ...(session?.role === 'admin' ? [{ id: 'admin-wa', label: 'Export Data', icon: MessageSquare }] : []),
         { id: 'setting', label: 'Pengaturan', icon: Settings }
     ];
 

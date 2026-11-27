@@ -3,6 +3,17 @@ import cors from 'cors';
 import os from 'os';
 import crypto from 'crypto';
 import sqlite, { resetDatabase, hashPin } from './db.js';
+import {
+    connectWhatsApp,
+    disconnectWhatsApp,
+    getWhatsAppStatus,
+    getWaConfig,
+    saveWaConfig,
+    buildSalesReportText,
+    sendReportToConfiguredRecipients,
+    triggerOnCloseReport,
+    startWhatsAppScheduler
+} from './whatsapp.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -543,6 +554,9 @@ const handleSaveStatus = (req, res) => {
         const { status } = req.body;
         sqlite.prepare('INSERT OR REPLACE INTO store_status (id, status) VALUES (1, ?)').run(status);
         lastDataVersion = Date.now();
+        if (status === 'closed') {
+            triggerOnCloseReport(sqlite);
+        }
         res.json({ success: true, status });
     } catch (err) {
         handleError(res, req, err);
@@ -1083,6 +1097,81 @@ app.post('/api/pos/complete-transaction', (req, res) => {
     }
 });
 
+const requireAdmin = (req, res, next) => {
+    const token = req.headers['x-admin-token'] || req.query.token;
+    if (!token || token !== currentAdminSessionToken || !activeSessions.has(token)) {
+        return res.status(403).json({
+            error: 'Akses Ditolak: Fitur ini hanya dapat diakses oleh akun Administrator.'
+        });
+    }
+    const sess = activeSessions.get(token);
+    if (!sess || sess.role !== 'admin' || sess.sessionEpoch !== currentSessionEpoch) {
+        return res.status(403).json({
+            error: 'Sesi Administrator tidak valid atau telah berakhir.'
+        });
+    }
+    next();
+};
+
+app.get('/api/whatsapp/status', requireAdmin, (req, res) => {
+    try {
+        res.json({
+            ...getWhatsAppStatus(),
+            config: getWaConfig(sqlite)
+        });
+    } catch (err) {
+        handleError(res, req, err);
+    }
+});
+
+app.post('/api/whatsapp/connect', requireAdmin, async (req, res) => {
+    try {
+        const status = await connectWhatsApp();
+        res.json({ success: true, ...status });
+    } catch (err) {
+        handleError(res, req, err);
+    }
+});
+
+app.post('/api/whatsapp/disconnect', requireAdmin, async (req, res) => {
+    try {
+        const status = await disconnectWhatsApp(true);
+        res.json({ success: true, ...status });
+    } catch (err) {
+        handleError(res, req, err);
+    }
+});
+
+app.put('/api/whatsapp/config', requireAdmin, (req, res) => {
+    try {
+        const saved = saveWaConfig(sqlite, req.body || {});
+        res.json({ success: true, config: saved });
+    } catch (err) {
+        handleError(res, req, err);
+    }
+});
+
+app.post('/api/whatsapp/preview', requireAdmin, (req, res) => {
+    try {
+        const { config, startDate, endDate } = req.body || {};
+        const effectiveConfig = config ? { ...getWaConfig(sqlite), ...config } : getWaConfig(sqlite);
+        const previewText = buildSalesReportText(sqlite, effectiveConfig, startDate, endDate);
+        res.json({ success: true, previewText });
+    } catch (err) {
+        handleError(res, req, err);
+    }
+});
+
+app.post('/api/whatsapp/send-now', requireAdmin, async (req, res) => {
+    try {
+        const { startDate, endDate } = req.body || {};
+        const out = await sendReportToConfiguredRecipients(sqlite, startDate, endDate);
+        res.json({ success: true, ...out });
+    } catch (err) {
+        res.status(400).json({ error: err.message || 'Gagal mengirim laporan WhatsApp.' });
+    }
+});
+
 app.get('/api/sync/state', (req, res) => {
     res.json({ version: lastDataVersion });
 });
@@ -1094,4 +1183,5 @@ app.listen(PORT, '0.0.0.0', () => {
     console.log('\n============================================================');
     console.log('  WARUNG BERKAH POS  ');
     console.log('============================================================');
+    startWhatsAppScheduler(sqlite);
 });

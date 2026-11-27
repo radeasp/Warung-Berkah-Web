@@ -177,7 +177,6 @@ export default function LoginPage({ onLoginSuccess, theme, setTheme }) {
                 borderRadius: '16px',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
             }}>
-                {/* Theme Switcher Toggle in Top-Left Corner */}
                 <div style={{ position: 'absolute', top: '16px', left: '16px', zIndex: 10 }}>
                     <div className="theme-switch-wrapper" style={{ padding: '2px', width: 'auto', background: isLight ? '#f1f5f9' : 'rgba(255, 255, 255, 0.06)' }}>
                         <button
